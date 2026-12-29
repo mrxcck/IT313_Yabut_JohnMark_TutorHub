@@ -1,13 +1,16 @@
 import React from 'react';
+import { NavigationContainer } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { SessionsScreen } from '@/screens/SessionsScreen';
+import { AppTabs } from '@/navigation/AppTabs';
 
 export default function App() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <SessionsScreen />
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <AppTabs />
+      </NavigationContainer>
     </SafeAreaProvider>
   );
 }
