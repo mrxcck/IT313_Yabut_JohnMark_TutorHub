@@ -2,6 +2,7 @@ import React, { useCallback, useMemo } from 'react';
 import {
   FlatList,
   ListRenderItem,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,16 +15,14 @@ import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FilterChip } from '@/components/FilterChip';
 import { SessionCard } from '@/components/SessionCard';
+import { StatusView } from '@/components/StatusView';
+import { useSessions } from '@/hooks/useSessions';
 import { AppStackParamList, AppTabsParamList } from '@/navigation/types';
 import { useFilterStore } from '@/store/useFilterStore';
 import { TutorSession } from '@/types/tutoring';
 import { CategoryFilter, filterSessions } from '@/utils/filterSessions';
 
-type SessionsNavProp = CompositeNavigationProp<
-  BottomTabNavigationProp<AppTabsParamList, 'SessionsTab'>,
-  NativeStackNavigationProp<AppStackParamList>
->;
-
+type SessionsNavProp = CompositeNavigationProp<BottomTabNavigationProp<AppTabsParamList, 'SessionsTab'>, NativeStackNavigationProp<AppStackParamList>>;
 
 const CATEGORIES: CategoryFilter[] = [
   'All',
@@ -34,109 +33,18 @@ const CATEGORIES: CategoryFilter[] = [
   'Business',
 ];
 
-export const STARTER_SESSIONS: TutorSession[] = [
-  {
-    id: 1,
-    subject: 'Data Structures',
-    tutor: 'Ana Cruz, BSIT 4',
-    category: 'Programming',
-    description: 'Linked lists, stacks, queues, and trees, with worked exercises.',
-    day: 'Mon',
-    start_time: '15:00',
-    end_time: '16:30',
-    room: 'ICT Building, Lab 2',
-    lat: 8.587,
-    lng: 124.776,
-    seats: 5,
-    color: '#2563EB',
-  },
-  {
-    id: 2,
-    subject: 'Calculus 1',
-    tutor: 'Miguel Santos, BSCE 3',
-    category: 'Math',
-    description: 'Limits, derivatives, and practice for the long exam.',
-    day: 'Mon',
-    start_time: '15:30',
-    end_time: '17:00',
-    room: 'Science Hall, Room 201',
-    lat: 8.5872,
-    lng: 124.7762,
-    seats: 8,
-    color: '#7C3AED',
-  },
-  {
-    id: 3,
-    subject: 'Web Development',
-    tutor: 'Lea Ramos, BSIT 3',
-    category: 'Programming',
-    description: 'HTML, CSS, and JavaScript basics for your first website.',
-    day: 'Tue',
-    start_time: '13:00',
-    end_time: '14:30',
-    room: 'ICT Building, Lab 1',
-    lat: 8.587,
-    lng: 124.776,
-    seats: 6,
-    color: '#0891B2',
-  },
-  {
-    id: 4,
-    subject: 'General Physics',
-    tutor: 'Carlo Reyes, BSEE 4',
-    category: 'Science',
-    description: 'Kinematics and forces, one problem set at a time.',
-    day: 'Wed',
-    start_time: '10:00',
-    end_time: '11:30',
-    room: 'Science Hall, Room 105',
-    lat: 8.5872,
-    lng: 124.7762,
-    seats: 4,
-    color: '#16A34A',
-  },
-  {
-    id: 5,
-    subject: 'Technical Writing',
-    tutor: 'Bea Lim, BSEd 4',
-    category: 'Languages',
-    description: 'Reports, citations, and clear sentences for capstone papers.',
-    day: 'Thu',
-    start_time: '16:00',
-    end_time: '17:00',
-    room: 'Library, Study Hall B',
-    lat: 8.5868,
-    lng: 124.7758,
-    seats: 10,
-    color: '#EA580C',
-  },
-  {
-    id: 6,
-    subject: 'Accounting Basics',
-    tutor: 'Paolo Tan, BSBA 3',
-    category: 'Business',
-    description: 'Debits, credits, and the accounting cycle with sample entries.',
-    day: 'Fri',
-    start_time: '09:00',
-    end_time: '10:30',
-    room: 'Business Hall, Room 3',
-    lat: 8.5865,
-    lng: 124.7765,
-    seats: 6,
-    color: '#CA8A04',
-  },
-];
-
 export function SessionsScreen() {
   const navigation = useNavigation<SessionsNavProp>();
+  const { data: sessions = [], isLoading, isRefetching, error, refetch } = useSessions();
+
   const searchText = useFilterStore((state) => state.searchText);
   const selectedCategory = useFilterStore((state) => state.selectedCategory);
   const setSearchText = useFilterStore((state) => state.setSearchText);
   const setSelectedCategory = useFilterStore((state) => state.setSelectedCategory);
 
   const filteredSessions = useMemo(
-    () => filterSessions(STARTER_SESSIONS, searchText, selectedCategory),
-    [searchText, selectedCategory]
+    () => filterSessions(sessions, searchText, selectedCategory),
+    [sessions, searchText, selectedCategory]
   );
 
   const handleSelectSession = useCallback(
@@ -150,6 +58,19 @@ export function SessionsScreen() {
     ({ item }) => <SessionCard session={item} onPress={handleSelectSession} />,
     [handleSelectSession]
   );
+
+  if (isLoading) {
+    return <StatusView loading />;
+  }
+
+  if (error) {
+    return (
+      <StatusView
+        error={error instanceof Error ? error.message : 'Failed to load sessions'}
+        onRetry={() => refetch()}
+      />
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -188,6 +109,13 @@ export function SessionsScreen() {
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
         contentContainerStyle={styles.listContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={function () { refetch(); }}
+            tintColor="#1E3A8A"
+          />
+        }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
             <Text style={styles.emptyTitle}>No sessions found</Text>

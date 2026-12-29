@@ -1,21 +1,32 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { StatusView } from '@/components/StatusView';
+import { useSessions } from '@/hooks/useSessions';
 import { AppStackParamList } from '@/navigation/types';
-import { STARTER_SESSIONS } from '@/screens/SessionsScreen';
 
 type Props = NativeStackScreenProps<AppStackParamList, 'SessionDetails'>;
 
 export function SessionDetailsScreen({ route, navigation }: Props) {
   const { sessionId } = route.params;
-  const session = STARTER_SESSIONS.find((item) => item.id === sessionId);
+  const { data: sessions = [], isLoading, error, refetch } = useSessions();
+  const session = sessions.find((item) => item.id === sessionId);
+
+  if (isLoading) {
+    return <StatusView loading />;
+  }
+
+  if (error) {
+    return (
+      <StatusView
+        error={error instanceof Error ? error.message : 'Failed to load session'}
+        onRetry={() => refetch()}
+      />
+    );
+  }
 
   if (!session) {
-    return (
-      <View style={styles.center}>
-        <Text style={styles.errorTitle}>Session not found</Text>
-      </View>
-    );
+    return <StatusView emptyMessage="Session not found" />;
   }
 
   return (
@@ -61,16 +72,6 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 16,
-  },
-  center: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errorTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#64748B',
   },
   banner: {
     borderRadius: 14,
