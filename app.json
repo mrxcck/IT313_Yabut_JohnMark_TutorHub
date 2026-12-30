@@ -1,13 +1,19 @@
 {
   "expo": {
-    "name": "temp-app",
-    "slug": "temp-app",
+    "name": "TutorHub",
+    "slug": "tutorhub",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.yabut.tutorhub",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "TutorHub checks your distance to the tutoring room before check-in.",
+        "NSCameraUsageDescription": "TutorHub uses your camera to take a student profile photo.",
+        "NSPhotoLibraryUsageDescription": "TutorHub accesses your photo library to select a profile photo."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -16,10 +22,19 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.yabut.tutorhub",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "scheme": "tutorhub"
   }
 }
