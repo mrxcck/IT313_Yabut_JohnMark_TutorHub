@@ -1,40 +1,76 @@
-# 🎓 TutorHub
+# TutorHub
 
-![License](https://shields.io)
-![Version](https://shields.io)
-![Build](https://shields.io)
+TutorHub is a mobile peer-to-peer tutoring and study session booking application built with React Native, Expo, TypeScript, and Supabase.
 
-**TutorHub** is a web-based peer-to-peer tutoring platform that connects students seeking academic help with verified peer tutors. Users can browse subjects, check tutor availability, and book 1-on-1 or group study sessions.
+## Screenshots
 
----
+- assets/screenshots/01-login.png — Student sign-in and registration screen
+- assets/screenshots/02-sessions.png — Searchable and category-filtered tutoring sessions list
+- assets/screenshots/03-details.png — Session details with live seat capacity, 200 m GPS check-in, and reminder
+- assets/screenshots/04-bookings.png — My Bookings tab with dynamic badge count and Checked in status
+- assets/screenshots/05-profile.png — Student profile with persisted camera/gallery photo and logout
 
-## ✨ Features
+## Features
 
-- **Smart Tutor Search:** Filter tutors by subject, availability, rating, and hourly rate.
-- **Instant Session Booking:** Integrated calendar scheduling for online or in-person meetups.
-- **Session Dashboard:** Track upcoming sessions, past reviews, and study materials.
-- **Verified Student Profiles:** Role-based access for both `Students` and `Tutors`.
+- Browse & Filter Sessions: Search tutoring sessions by subject, tutor, or room, and filter by category (All, Programming, Math, Science, Languages, Business) with persisted filter state.
+- Schedule Conflict Detection: Automatically flags sessions that overlap on the same day with an existing booking and warns the student before confirming.
+- Session Booking & Cancellation: Validates a 10-digit Student ID and 5+ character study topic before saving bookings to Supabase.
+- 200-Meter GPS Check-In: Verifies the student is within 200 meters of the tutoring room using Haversine distance before marking attendance.
+- Local Session Reminders: Schedules a local push notification reminder for upcoming booked sessions.
+- Student Profile Photo: Lets students select or capture a cropped square profile photo persisted across app restarts.
 
----
+## Tools Used
 
-## 🛠️ Tech Stack
+- React Native & Expo (SDK 54) + TypeScript (Strict Mode): Cross-platform mobile UI with StyleSheet.create and compile-time type safety.
+- React Navigation 7: Stack and bottom-tab navigation separating unauthenticated (AuthStack) and authenticated (AppTabs) flows.
+- Supabase (Auth + PostgreSQL + Row Level Security): Email/password authentication and user-scoped booking persistence.
+- **TanStack Query (@tanstack/react-query):** Server-state caching, loading/error states, pull-to-refresh, and automatic cache invalidation.
+- Zustand + AsyncStorage: Lightweight client-state persistence for search/category filters (tutorhub:filter:v1) and profile avatar (tutorhub:profile:v1).
+- Expo Native Modules: expo-image-picker, expo-location, and expo-notifications.
+- **Jest (jest-expo) & React Native Testing Library:** Automated unit and component tests.
 
-- **Frontend:** React.js, Tailwind CSS
-- **Backend:** Node.js, Express
-- **Database:** Firebase / MongoDB
-- **Authentication:** JWT & Google OAuth
+## Navigation Structure & Route Params
 
----
+TutorHub uses React Navigation 7 managed by RootNavigator:
 
-## 🚀 Getting Started
+- SplashScreen: Displayed while restoring the Supabase auth session.
+- AuthStack (unauthenticated): Login (undefined), Register (undefined).
+- AppTabs (authenticated native stack wrapping bottom tabs):
+  - MainTabs: SessionsTab (undefined), MyBookingsTab (undefined, with dynamic badge count), ProfileTab (undefined).
+  - SessionDetails: { sessionId: number }
+  - BookSession (modal): { sessionId: number }
 
-### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn
+## State Management
 
-### Installation
+- Server State (TanStack Query): useSessions and useBookings fetch and cache rows from Supabase; useBookSession invalidates ["bookings", userId] after booking, checking in, or canceling.
+- Persisted Client State (Zustand + AsyncStorage): useFilterStore stores searchText and selectedCategory (tutorhub:filter:v1), and useProfileStore stores avatarUri (tutorhub:profile:v1).
+- Auth Session State (React Context): AuthContext subscribes to supabase.auth.onAuthStateChange so RootNavigator switches between AuthStack and AppTabs automatically.
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com
-   cd TutorHub
+## Schedule Conflict Rule & Custom Enhancement (F22)
+
+- **Schedule Conflict Rule (hasConflict.ts):** Two sessions conflict only if they are different sessions (booked.id !== candidate.id) on the same day (booked.day === candidate.day) and their time intervals strictly overlap (candidateStart < bookedEnd && bookedStart < candidateEnd). Touching boundary times (such as a session ending at 16:30 and another starting at 16:30) do not conflict.
+- Custom Enhancement (Live Seat Availability & Capacity Bar): On SessionDetailsScreen, TutorHub calculates open seats against total session capacity and renders a live visual progress bar so students can see remaining availability at a glance.
+
+## How to Run the App
+
+1. Install dependencies: npm install
+2. Copy .env.example to .env and fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.
+3. Run supabase/schema.sql in your Supabase SQL Editor to create tables, RLS policies, and starter sessions.
+4. Start the Expo dev server: npx expo start
+5. Demo Account: Register any valid email and 6+ character password on the Register screen (or use student.demo@ustp.edu.ph / TutorHub123).
+
+## How to Run Tests & Type Check
+
+- Run Jest unit and component tests: npm test
+- Run strict TypeScript check: npx tsc --noEmit
+
+## Debugging Story
+
+- Reproduce: When adding RefreshControl and generic navigation types in SessionsScreen.tsx, copying code through the browser clipboard stripped angle brackets (< and >), causing TS1005 syntax errors during npx tsc --noEmit.
+- Locate: Ran npx tsc --noEmit --pretty false to pinpoint the exact file and line numbers (src/screens/SessionsScreen.tsx:28 and 115).
+- Explain: Browser clipboard sanitization altered raw < and > characters inside terminal pastes.
+- Fix: Verified with npx tsc --noEmit (0 errors) and switched to escaped character codes so TypeScript generic syntax remains intact.
+
+## EAS Preview Build
+
+- Configure EAS CLI (npm install -g eas-cli && eas login) and run eas build -p android --profile preview to generate the installable Android APK link.
