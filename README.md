@@ -4,11 +4,19 @@ TutorHub is a mobile peer-to-peer tutoring and study session booking application
 
 ## Screenshots
 
-- assets/screenshots/01-login.png — Student sign-in and registration screen
-- assets/screenshots/02-sessions.png — Searchable and category-filtered tutoring sessions list
-- assets/screenshots/03-details.png — Session details with live seat capacity, 200 m GPS check-in, and reminder
-- assets/screenshots/04-bookings.png — My Bookings tab with dynamic badge count and Checked in status
-- assets/screenshots/05-profile.png — Student profile with persisted camera/gallery photo and logout
+| Login | Sessions | Session Details |
+| :---: | :---: | :---: |
+| <img src="screenshot/login1.png" width="220" alt="Login Screen" /> | <img src="screenshot/sessions.png" width="220" alt="Sessions Screen" /> | <img src="screenshot/sessiondetails3.png" width="220" alt="Session Details" /> |
+
+| Session Details (Booking) | My Bookings | Profile |
+| :---: | :---: | :---: |
+| <img src="screenshot/sessiondetails3.1.png" width="220" alt="Session Details Booking" /> | <img src="screenshot/mybookings4.png" width="220" alt="My Bookings" /> | <img src="screenshot/profile5.png" width="220" alt="Profile Screen" /> |
+
+**Login (screenshot/login1.png)** — Student sign-in and registration screen
+**Sessions (screenshot/sessions.png)** — Searchable and category-filtered tutoring sessions list
+**Session Details (screenshot/sessiondetails3.png & screenshot/sessiondetails3.1.png)** — Session details with live seat capacity, 200 m GPS check-in, and reminder
+**My Bookings (screenshot/mybookings4.png)** — My Bookings tab with dynamic badge count and Checked in status
+**Profile (screenshot/profile5.png)** — Student profile with persisted camera/gallery photo and logout
 
 ## Features
 
