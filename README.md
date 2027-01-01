@@ -65,7 +65,7 @@ TutorHub uses React Navigation 7 managed by RootNavigator:
 2. Copy .env.example to .env and fill in EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY.
 3. Run supabase/schema.sql in your Supabase SQL Editor to create tables, RLS policies, and starter sessions.
 4. Start the Expo dev server: npx expo start
-5. Demo Account: Register any valid email and 6+ character password on the Register screen (or use student.demo@ustp.edu.ph / TutorHub123).
+5. Demo Account: Register any valid email and 6+ character password on the Register screen (or use student.demo@ustp.edu.ph / password123).
 
 ## How to Run Tests & Type Check
 
